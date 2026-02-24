@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      layout:decorate="~{layout}">
+<head>
+    <title>Главная</title>
+</head>
+<body>
+<div layout:fragment="content">
+
+    <!-- Hero: Dark Cinematic Centered -->
+    <section class="relative overflow-hidden" style="height: 440px; background: #1a1208;">
+        <img src="/images/hero-bg.jpg"
+             alt="" class="absolute inset-0 w-full h-full object-cover" style="opacity: 0.4;">
+        <div class="absolute inset-0" style="background: linear-gradient(to top, #1a1208 0%, transparent 50%, rgba(26,18,8,0.3) 100%);"></div>
+
+        <div class="relative h-full flex flex-col items-center justify-center text-center px-4">
+            <span class="animate-fade-up text-[10px] uppercase tracking-[0.28em] text-brand-orange font-semibold mb-4">Делимся вкусом</span>
+            <h1 class="animate-fade-up delay-1 font-serif text-4xl sm:text-5xl lg:text-[48px] font-bold text-surface-cream leading-[1.08] mb-4">
+                Искусство <span class="italic text-brand-orange">кулинарии</span><br>у вас дома
+            </h1>
+            <p class="animate-fade-up delay-2 text-sm text-white/70 max-w-md leading-relaxed mb-7">
+                Откройте для себя изысканные рецепты от лучших домашних кулинаров.
+            </p>
+            <div class="animate-fade-up delay-3 flex flex-wrap items-center justify-center gap-3">
+                <a th:href="@{/recipes/new}" sec:authorize="isAuthenticated()"
+                   class="inline-flex items-center gap-2 bg-gradient-to-r from-brand-orange to-brand-orange-dark text-white px-7 py-3.5 rounded-xl text-sm font-semibold
+                          shadow-lg shadow-brand-orange/30 hover:shadow-xl hover:shadow-brand-orange/40 hover:-translate-y-0.5 transition-all btn-press">
+                    Поделиться рецептом
+                </a>
+                <a th:href="@{/register}" sec:authorize="!isAuthenticated()"
+                   class="inline-flex items-center gap-2 bg-gradient-to-r from-brand-orange to-brand-orange-dark text-white px-7 py-3.5 rounded-xl text-sm font-semibold
+                          shadow-lg shadow-brand-orange/30 hover:shadow-xl hover:shadow-brand-orange/40 hover:-translate-y-0.5 transition-all btn-press">
+                    Поделиться рецептом
+                </a>
+                <a th:href="@{/recipes}"
+                   class="inline-flex items-center gap-2 text-white/90 px-7 py-3.5 rounded-xl text-sm font-semibold
+                          border border-white/25 hover:border-brand-orange/50 hover:text-brand-orange hover:bg-white/5 transition-all btn-press"
+                   style="backdrop-filter: blur(4px);">
+                    Смотреть рецепты
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>
+                    </svg>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Recipes Section -->
+    <section id="recipes" class="relative">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
+            <div class="text-center mb-10">
+                <span class="text-xs uppercase tracking-[0.18em] text-brand-orange font-semibold">Выбор редакции</span>
+                <h2 class="text-[28px] font-bold text-text-primary mt-2" style="font-family: 'Merriweather', serif;">Популярные рецепты</h2>
+            </div>
+
+            <!-- Empty State -->
+            <div th:if="${#lists.isEmpty(recipes)}"
+                 class="text-center py-24 bg-surface-card rounded-3xl border border-surface-border shadow-sm animate-scale-in">
+                <div class="w-20 h-20 rounded-2xl bg-surface-card-hover flex items-center justify-center mx-auto mb-6">
+                    <svg class="w-10 h-10 text-text-light" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M6 13.87A4 4 0 0 1 7.41 6a5.11 5.11 0 0 1 1.05-1.54 5 5 0 0 1 7.08 0A5.11 5.11 0 0 1 16.59 6 4 4 0 0 1 18 13.87V21H6z"/>
+                        <line x1="6" x2="18" y1="17" y2="17"/>
+                    </svg>
+                </div>
+                <h3 class="text-xl font-serif font-semibold text-text-primary mb-2">Рецептов пока нет</h3>
+                <p class="text-text-muted mb-8 max-w-sm mx-auto">Будьте первым, кто поделится вкусным рецептом с нашим сообществом!</p>
+                <a th:href="@{/recipes/new}" sec:authorize="isAuthenticated()"
+                   class="inline-flex items-center gap-2 bg-gradient-to-r from-brand-orange to-brand-orange-dark text-white px-7 py-3.5 rounded-2xl text-sm font-semibold shadow-lg shadow-brand-orange/20 hover:shadow-xl transition-all btn-press">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M5 12h14"/><path d="M12 5v14"/>
+                    </svg>
+                    Создать первый рецепт
+                </a>
+                <a th:href="@{/register}" sec:authorize="!isAuthenticated()"
+                   class="inline-flex items-center gap-2 bg-gradient-to-r from-brand-orange to-brand-orange-dark text-white px-7 py-3.5 rounded-2xl text-sm font-semibold shadow-lg shadow-brand-orange/20 hover:shadow-xl transition-all btn-press">
+                    Зарегистрироваться
+                </a>
+            </div>
+
+            <!-- Recipe Grid -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+                <a th:each="recipe, iterStat : ${recipes}"
+                   th:href="@{/recipes/{id}(id=${recipe.id})}"
+                   class="group bg-surface-card rounded-2xl border border-surface-border overflow-hidden shadow-sm
+                          hover:shadow-md hover:border-surface-border-light hover:-translate-y-1 transition-all duration-400 animate-fade-up"
+                   th:classappend="'delay-' + ${iterStat.index < 6 ? iterStat.index + 1 : 6}">
+
+                    <!-- Image -->
+                    <div class="aspect-[4/3] bg-surface-card-hover overflow-hidden relative card-image-wrap">
+                        <img th:if="${recipe.imageUrl != null and !recipe.imageUrl.isEmpty()}"
+                             th:src="${recipe.imageUrl}"
+                             alt=""
+                             class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 ease-out">
+                        <div th:unless="${recipe.imageUrl != null and !recipe.imageUrl.isEmpty()}"
+                             class="w-full h-full flex items-center justify-center">
+                            <svg class="w-10 h-10 text-text-light" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="0.75" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M6 13.87A4 4 0 0 1 7.41 6a5.11 5.11 0 0 1 1.05-1.54 5 5 0 0 1 7.08 0A5.11 5.11 0 0 1 16.59 6 4 4 0 0 1 18 13.87V21H6z"/>
+                                <line x1="6" x2="18" y1="17" y2="17"/>
+                            </svg>
+                        </div>
+                    </div>
+
+                    <!-- Content -->
+                    <div class="p-4">
+                        <h3 class="font-serif font-semibold text-text-primary text-[15px] mb-1 group-hover:text-brand-orange transition-colors duration-300 line-clamp-1"
+                            th:text="${recipe.title}">Название рецепта</h3>
+                        <p class="text-text-muted text-xs leading-relaxed line-clamp-2 mb-3"
+                           th:text="${recipe.description}">Описание...</p>
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center gap-2 min-w-0">
+                                <span class="text-[11px] font-medium text-text-muted truncate" th:text="${recipe.author.username}">автор</span>
+                                <span class="text-text-light text-[11px]">&middot;</span>
+                                <span class="text-[11px] font-medium text-text-light flex-shrink-0"
+                                      th:text="${#temporals.format(recipe.createdAt, 'd MMM yyyy')}">Дата</span>
+                            </div>
+                            <span class="inline-flex items-center gap-1 text-[11px] font-semibold text-brand-orange opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex-shrink-0">
+                                Открыть
+                                <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>
+                                </svg>
+                            </span>
+                        </div>
+                    </div>
+                </a>
+            </div>
+
+            <!-- View all link -->
+            <div th:unless="${#lists.isEmpty(recipes)}" class="text-center mt-10 animate-fade-up delay-4">
+                <a th:href="@{/recipes}"
+                   class="inline-flex items-center gap-2 text-sm font-semibold text-brand-orange hover:text-brand-orange-dark transition-colors">
+                    Смотреть все рецепты
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>
+                    </svg>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA Section (for logged-out users) -->
+    <section sec:authorize="!isAuthenticated()" class="relative overflow-hidden bg-[#3a2e25]">
+        <div class="absolute inset-0 opacity-10" style="background-image: radial-gradient(circle at 20% 50%, #e89830 0%, transparent 50%), radial-gradient(circle at 80% 50%, #e89830 0%, transparent 50%);"></div>
+        <div class="relative max-w-3xl mx-auto px-4 py-16 text-center">
+            <span class="text-xs uppercase tracking-[0.2em] text-brand-orange font-semibold">Присоединяйтесь</span>
+            <h2 class="font-serif text-3xl lg:text-4xl font-semibold text-white mt-4 mb-5 leading-tight">
+                Готовы поделиться<br>своими <span class="italic text-brand-orange">рецептами</span>?
+            </h2>
+            <p class="text-white/50 text-base mb-10 max-w-lg mx-auto leading-relaxed">
+                Присоединяйтесь к нашему сообществу и начните делиться любимыми блюдами с тысячами кулинаров.
+            </p>
+            <a th:href="@{/register}"
+               class="inline-flex items-center gap-2.5 bg-gradient-to-r from-brand-orange to-brand-orange-dark text-white px-9 py-4 rounded-2xl text-base font-semibold
+                      shadow-lg shadow-brand-orange/30 hover:shadow-xl hover:shadow-brand-orange/40 hover:-translate-y-0.5 transition-all btn-press">
+                Создать бесплатный аккаунт
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>
+                </svg>
+            </a>
+        </div>
+    </section>
+
+</div>
+</body>
+</html>

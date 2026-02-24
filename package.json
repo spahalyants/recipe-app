@@ -1,0 +1,10 @@
+{
+  "private": true,
+  "scripts": {
+    "css:build": "npx tailwindcss -i src/main/resources/static/css/input.css -o src/main/resources/static/css/output.css --minify",
+    "css:watch": "npx tailwindcss -i src/main/resources/static/css/input.css -o src/main/resources/static/css/output.css --watch"
+  },
+  "devDependencies": {
+    "tailwindcss": "^3.4"
+  }
+}

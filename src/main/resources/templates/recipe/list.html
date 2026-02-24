@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      layout:decorate="~{layout}">
+<head>
+    <title>Все рецепты</title>
+</head>
+<body>
+<div layout:fragment="content">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
+
+        <div class="text-center mb-10 animate-fade-up">
+            <span class="text-xs uppercase tracking-[0.18em] text-brand-orange font-semibold">Коллекция</span>
+            <h1 class="text-[28px] font-bold text-text-primary mt-2" style="font-family: 'Merriweather', serif;">
+                <span th:if="${query}" th:text="'Результаты поиска'">Результаты поиска</span>
+                <span th:unless="${query}">Все рецепты</span>
+                <span th:if="${recipePage.totalElements > 0}" class="text-lg font-sans font-normal text-text-muted"
+                      th:text="'(' + ${recipePage.totalElements} + ')'"></span>
+            </h1>
+        </div>
+
+        <!-- Search bar -->
+        <form th:action="@{/recipes}" method="get" class="max-w-xl mx-auto mb-10 animate-fade-up delay-1">
+            <div class="relative">
+                <svg class="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-text-light pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+                </svg>
+                <input type="text" name="q" th:value="${query}"
+                       placeholder="Поиск по названию или описанию..."
+                       class="w-full pl-12 pr-24 py-3.5 bg-surface-card border border-surface-border rounded-2xl text-text-primary placeholder-text-light
+                              focus:ring-2 focus:ring-brand-orange/15 focus:border-brand-orange/50 outline-none transition-all shadow-sm">
+                <button type="submit"
+                        class="absolute right-2 top-1/2 -translate-y-1/2 bg-gradient-to-r from-brand-orange to-brand-orange-dark text-white px-5 py-2 rounded-xl text-sm font-semibold
+                               shadow-sm shadow-brand-orange/20 hover:shadow-md hover:shadow-brand-orange/30 transition-all btn-press">
+                    Найти
+                </button>
+            </div>
+        </form>
+
+        <!-- Search empty state -->
+        <div th:if="${query != null and recipePage.totalElements == 0}"
+             class="text-center py-16 bg-surface-card rounded-3xl border border-surface-border shadow-sm animate-scale-in mb-8">
+            <div class="w-16 h-16 rounded-2xl bg-surface-card-hover flex items-center justify-center mx-auto mb-5">
+                <svg class="w-8 h-8 text-text-light" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+                </svg>
+            </div>
+            <h3 class="text-lg font-serif font-semibold text-text-primary mb-2">Ничего не найдено</h3>
+            <p class="text-text-muted text-sm mb-6 max-w-sm mx-auto">По запросу «<span th:text="${query}" class="font-semibold text-text-secondary"></span>» рецептов не найдено</p>
+            <a th:href="@{/recipes}" class="inline-flex items-center gap-1.5 text-sm font-semibold text-brand-orange hover:text-brand-orange-dark transition-colors">
+                Показать все рецепты
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>
+                </svg>
+            </a>
+        </div>
+
+        <!-- Empty State (no recipes at all) -->
+        <div th:if="${query == null and recipePage.totalElements == 0}"
+             class="text-center py-24 bg-surface-card rounded-3xl border border-surface-border shadow-sm animate-scale-in">
+            <div class="w-20 h-20 rounded-2xl bg-surface-card-hover flex items-center justify-center mx-auto mb-6">
+                <svg class="w-10 h-10 text-text-light" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M6 13.87A4 4 0 0 1 7.41 6a5.11 5.11 0 0 1 1.05-1.54 5 5 0 0 1 7.08 0A5.11 5.11 0 0 1 16.59 6 4 4 0 0 1 18 13.87V21H6z"/>
+                    <line x1="6" x2="18" y1="17" y2="17"/>
+                </svg>
+            </div>
+            <h3 class="text-xl font-serif font-semibold text-text-primary mb-2">Рецептов пока нет</h3>
+            <p class="text-text-muted mb-8 max-w-sm mx-auto">Будьте первым, кто поделится вкусным рецептом!</p>
+            <a th:href="@{/recipes/new}" sec:authorize="isAuthenticated()"
+               class="inline-flex items-center gap-2 bg-gradient-to-r from-brand-orange to-brand-orange-dark text-white px-7 py-3.5 rounded-2xl text-sm font-semibold shadow-lg shadow-brand-orange/20 hover:shadow-xl transition-all btn-press">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M5 12h14"/><path d="M12 5v14"/>
+                </svg>
+                Создать первый рецепт
+            </a>
+        </div>
+
+        <!-- Recipe Grid -->
+        <div th:if="${recipePage.totalElements > 0}" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            <a th:each="recipe, iterStat : ${recipePage.content}"
+               th:href="@{/recipes/{id}(id=${recipe.id})}"
+               class="group bg-surface-card rounded-2xl border border-surface-border overflow-hidden shadow-sm
+                      hover:shadow-md hover:border-surface-border-light hover:-translate-y-1 transition-all duration-400 animate-fade-up"
+               th:classappend="'delay-' + ${iterStat.index < 6 ? iterStat.index + 1 : 6}">
+
+                <!-- Image -->
+                <div class="aspect-[4/3] bg-surface-card-hover overflow-hidden relative card-image-wrap">
+                    <img th:if="${recipe.imageUrl != null and !recipe.imageUrl.isEmpty()}"
+                         th:src="${recipe.imageUrl}"
+                         alt=""
+                         class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 ease-out">
+                    <div th:unless="${recipe.imageUrl != null and !recipe.imageUrl.isEmpty()}"
+                         class="w-full h-full flex items-center justify-center">
+                        <svg class="w-10 h-10 text-text-light" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="0.75" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M6 13.87A4 4 0 0 1 7.41 6a5.11 5.11 0 0 1 1.05-1.54 5 5 0 0 1 7.08 0A5.11 5.11 0 0 1 16.59 6 4 4 0 0 1 18 13.87V21H6z"/>
+                            <line x1="6" x2="18" y1="17" y2="17"/>
+                        </svg>
+                    </div>
+                </div>
+
+                <!-- Content -->
+                <div class="p-4">
+                    <h3 class="font-serif font-semibold text-text-primary text-[15px] mb-1 group-hover:text-brand-orange transition-colors duration-300 line-clamp-1"
+                        th:text="${recipe.title}">Название рецепта</h3>
+                    <p class="text-text-muted text-xs leading-relaxed line-clamp-2 mb-3"
+                       th:text="${recipe.description}">Описание...</p>
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-2 min-w-0">
+                            <span class="text-[11px] font-medium text-text-muted truncate" th:text="${recipe.author.username}">автор</span>
+                            <span class="text-text-light text-[11px]">&middot;</span>
+                            <span class="text-[11px] font-medium text-text-light flex-shrink-0"
+                                  th:text="${#temporals.format(recipe.createdAt, 'd MMM yyyy')}">Дата</span>
+                        </div>
+                        <span class="inline-flex items-center gap-1 text-[11px] font-semibold text-brand-orange opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex-shrink-0">
+                            Открыть
+                            <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>
+                            </svg>
+                        </span>
+                    </div>
+                </div>
+            </a>
+        </div>
+
+        <!-- Pagination -->
+        <div th:if="${recipePage.totalPages > 1}" class="flex items-center justify-center gap-2 mt-12 animate-fade-up delay-3">
+            <!-- Previous -->
+            <a th:if="${!recipePage.first}"
+               th:href="@{/recipes(page=${recipePage.number - 1}, q=${query})}"
+               class="inline-flex items-center gap-1.5 px-4 py-2.5 text-sm font-medium text-text-secondary border border-surface-border rounded-xl hover:border-brand-orange/30 hover:text-brand-orange transition-all btn-press">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="m15 18-6-6 6-6"/>
+                </svg>
+                Назад
+            </a>
+            <span th:if="${recipePage.first}"
+                  class="inline-flex items-center gap-1.5 px-4 py-2.5 text-sm font-medium text-text-light border border-surface-border rounded-xl opacity-50 cursor-default">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="m15 18-6-6 6-6"/>
+                </svg>
+                Назад
+            </span>
+
+            <!-- Page numbers -->
+            <th:block th:each="i : ${#numbers.sequence(0, recipePage.totalPages - 1)}">
+                <a th:if="${i != recipePage.number}"
+                   th:href="@{/recipes(page=${i}, q=${query})}"
+                   th:text="${i + 1}"
+                   class="w-10 h-10 flex items-center justify-center text-sm font-medium text-text-secondary border border-surface-border rounded-xl hover:border-brand-orange/30 hover:text-brand-orange transition-all btn-press">
+                </a>
+                <span th:if="${i == recipePage.number}"
+                      th:text="${i + 1}"
+                      class="w-10 h-10 flex items-center justify-center text-sm font-semibold text-white bg-gradient-to-r from-brand-orange to-brand-orange-dark rounded-xl shadow-sm shadow-brand-orange/25">
+                </span>
+            </th:block>
+
+            <!-- Next -->
+            <a th:if="${!recipePage.last}"
+               th:href="@{/recipes(page=${recipePage.number + 1}, q=${query})}"
+               class="inline-flex items-center gap-1.5 px-4 py-2.5 text-sm font-medium text-text-secondary border border-surface-border rounded-xl hover:border-brand-orange/30 hover:text-brand-orange transition-all btn-press">
+                Далее
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="m9 18 6-6-6-6"/>
+                </svg>
+            </a>
+            <span th:if="${recipePage.last}"
+                  class="inline-flex items-center gap-1.5 px-4 py-2.5 text-sm font-medium text-text-light border border-surface-border rounded-xl opacity-50 cursor-default">
+                Далее
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="m9 18 6-6-6-6"/>
+                </svg>
+            </span>
+        </div>
+
+    </div>
+</div>
+</body>
+</html>

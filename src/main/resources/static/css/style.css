@@ -1,0 +1,179 @@
+/* ═══════════════════════════════════════════════
+   РецептоМания — Warm Cream Culinary Theme
+   ═══════════════════════════════════════════════ */
+
+/* Smooth scroll */
+html {
+    scroll-behavior: smooth;
+}
+
+/* Line clamp utilities */
+.line-clamp-1 {
+    overflow: hidden;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 1;
+}
+
+.line-clamp-2 {
+    overflow: hidden;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+    width: 6px;
+}
+
+::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+    background: rgba(180,165,140,0.3);
+    border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: rgba(180,165,140,0.5);
+}
+
+/* ── Page entrance animations ── */
+@keyframes fadeUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@keyframes scaleIn {
+    from {
+        opacity: 0;
+        transform: scale(0.95);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+@keyframes slideDown {
+    from {
+        opacity: 0;
+        transform: translateY(-10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.animate-fade-up {
+    animation: fadeUp 0.6s ease-out both;
+}
+
+.animate-fade-in {
+    animation: fadeIn 0.5s ease-out both;
+}
+
+.animate-scale-in {
+    animation: scaleIn 0.5s ease-out both;
+}
+
+.animate-slide-down {
+    animation: slideDown 0.4s ease-out both;
+}
+
+/* Staggered delays */
+.delay-1 { animation-delay: 0.1s; }
+.delay-2 { animation-delay: 0.2s; }
+.delay-3 { animation-delay: 0.3s; }
+.delay-4 { animation-delay: 0.4s; }
+.delay-5 { animation-delay: 0.5s; }
+.delay-6 { animation-delay: 0.6s; }
+
+/* ── Decorative flourish for headings ── */
+.flourish {
+    position: relative;
+    display: inline-block;
+}
+
+.flourish::after {
+    content: '';
+    position: absolute;
+    bottom: -8px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 40px;
+    height: 3px;
+    background: linear-gradient(90deg, transparent, #e89830, transparent);
+    border-radius: 2px;
+}
+
+/* ── Recipe card image overlay on hover ── */
+.card-image-wrap::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, rgba(42, 34, 24, 0.4) 0%, transparent 50%);
+    opacity: 0;
+    transition: opacity 0.4s ease;
+}
+
+.group:hover .card-image-wrap::after {
+    opacity: 1;
+}
+
+/* ── Input focus glow ── */
+.input-glow:focus {
+    box-shadow: 0 0 0 3px rgba(232, 152, 48, 0.1), 0 1px 3px rgba(0, 0, 0, 0.06);
+}
+
+/* ── Button press effect ── */
+.btn-press:active {
+    transform: scale(0.97);
+}
+
+/* ── Divider ornament ── */
+.ornament-divider {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    color: #b0a590;
+}
+
+.ornament-divider::before,
+.ornament-divider::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(180,165,140,0.25), transparent);
+}
+
+/* ── Subtle text selection color ── */
+::selection {
+    background-color: rgba(232, 152, 48, 0.2);
+    color: #2a2218;
+}
+
+/* ── Textarea resize handle ── */
+textarea {
+    resize: vertical;
+    min-height: 80px;
+}
+
+/* ── Alert/notification subtle entrance ── */
+.alert-enter {
+    animation: slideDown 0.35s ease-out both;
+}

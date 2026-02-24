@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+<head>
+    <title>Мои рецепты</title>
+</head>
+<body>
+<div layout:fragment="content">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+
+        <!-- Success alert -->
+        <div th:if="${success}" class="alert-enter flex items-center gap-3 bg-emerald-50 text-emerald-600 border border-emerald-200 px-4 py-3.5 rounded-2xl mb-6 text-sm font-medium">
+            <svg class="w-5 h-5 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M20 6 9 17l-5-5"/>
+            </svg>
+            <span th:text="${success}">Успешно</span>
+        </div>
+
+        <div class="flex items-end justify-between mb-12 animate-fade-up">
+            <div>
+                <span class="text-xs uppercase tracking-[0.2em] text-brand-orange font-semibold">Ваша коллекция</span>
+                <h1 class="font-serif text-3xl sm:text-4xl font-semibold text-text-primary mt-2">
+                    Мои рецепты
+                    <span th:unless="${#lists.isEmpty(recipes)}" class="text-lg font-sans font-normal text-text-muted" th:text="'(' + ${#lists.size(recipes)} + ')'"></span>
+                </h1>
+            </div>
+        </div>
+
+        <!-- Empty State -->
+        <div th:if="${#lists.isEmpty(recipes)}"
+             class="text-center py-24 bg-surface-card rounded-3xl border border-surface-border shadow-sm animate-scale-in">
+            <div class="w-20 h-20 rounded-2xl bg-surface-card-hover flex items-center justify-center mx-auto mb-6">
+                <svg class="w-10 h-10 text-text-light" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M6 13.87A4 4 0 0 1 7.41 6a5.11 5.11 0 0 1 1.05-1.54 5 5 0 0 1 7.08 0A5.11 5.11 0 0 1 16.59 6 4 4 0 0 1 18 13.87V21H6z"/>
+                    <line x1="6" x2="18" y1="17" y2="17"/>
+                </svg>
+            </div>
+            <h3 class="text-xl font-serif font-semibold text-text-primary mb-2">У вас ещё нет рецептов</h3>
+            <p class="text-text-muted mb-8 max-w-sm mx-auto">Создайте свой первый рецепт и поделитесь с сообществом!</p>
+            <a th:href="@{/recipes/new}"
+               class="inline-flex items-center gap-2 bg-gradient-to-r from-brand-orange to-brand-orange-dark text-white px-7 py-3.5 rounded-2xl text-sm font-semibold shadow-lg shadow-brand-orange/20 hover:shadow-xl transition-all btn-press">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M5 12h14"/><path d="M12 5v14"/>
+                </svg>
+                Создать первый рецепт
+            </a>
+        </div>
+
+        <!-- Recipe Grid -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-7">
+            <div th:each="recipe, iterStat : ${recipes}"
+                 class="bg-surface-card rounded-2xl border border-surface-border shadow-sm overflow-hidden
+                        hover:shadow-md hover:border-surface-border-light hover:-translate-y-1 transition-all duration-400 animate-fade-up"
+                 th:classappend="'delay-' + ${iterStat.index < 6 ? iterStat.index + 1 : 6}">
+
+                <a th:href="@{/recipes/{id}(id=${recipe.id})}" class="block group">
+                    <div class="aspect-[4/3] bg-surface-card-hover overflow-hidden relative card-image-wrap">
+                        <img th:if="${recipe.imageUrl != null and !recipe.imageUrl.isEmpty()}"
+                             th:src="${recipe.imageUrl}"
+                             alt=""
+                             class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 ease-out">
+                        <div th:unless="${recipe.imageUrl != null and !recipe.imageUrl.isEmpty()}"
+                             class="w-full h-full flex items-center justify-center">
+                            <svg class="w-14 h-14 text-text-light" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="0.75" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M6 13.87A4 4 0 0 1 7.41 6a5.11 5.11 0 0 1 1.05-1.54 5 5 0 0 1 7.08 0A5.11 5.11 0 0 1 16.59 6 4 4 0 0 1 18 13.87V21H6z"/>
+                                <line x1="6" x2="18" y1="17" y2="17"/>
+                            </svg>
+                        </div>
+                    </div>
+                    <div class="p-5">
+                        <h3 class="font-serif font-semibold text-text-primary text-lg mb-2 group-hover:text-brand-orange transition-colors duration-300 line-clamp-1"
+                            th:text="${recipe.title}">Название</h3>
+                        <p class="text-text-muted text-sm line-clamp-2 leading-relaxed"
+                           th:text="${recipe.description}">Описание</p>
+                    </div>
+                </a>
+
+                <div class="px-5 pb-5 flex items-center gap-4 border-t border-surface-border pt-4">
+                    <a th:href="@{/recipes/{id}/edit(id=${recipe.id})}"
+                       class="inline-flex items-center gap-1.5 text-xs text-text-muted hover:text-brand-orange font-semibold transition-colors">
+                        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/>
+                            <path d="m15 5 4 4"/>
+                        </svg>
+                        Редактировать
+                    </a>
+                    <form th:action="@{/recipes/{id}/delete(id=${recipe.id})}" method="post" class="inline">
+                        <button type="button" onclick="openDeleteModal(this.closest('form'))" class="inline-flex items-center gap-1.5 text-xs text-red-400 hover:text-red-500 font-semibold transition-colors">
+                            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/>
+                                <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>
+                            </svg>
+                            Удалить
+                        </button>
+                    </form>
+                    <span class="ml-auto text-xs text-text-light font-medium"
+                          th:text="${#temporals.format(recipe.createdAt, 'd MMM yyyy')}">Дата</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Delete Confirmation Modal -->
+    <div id="deleteModal" class="fixed inset-0 z-[100] hidden items-center justify-center">
+        <div class="absolute inset-0 bg-black/40 backdrop-blur-sm" onclick="closeDeleteModal()"></div>
+        <div class="relative bg-surface-card rounded-3xl border border-surface-border shadow-xl p-8 max-w-sm mx-4 animate-scale-in">
+            <div class="text-center">
+                <div class="w-14 h-14 bg-red-50 rounded-2xl flex items-center justify-center mx-auto mb-5">
+                    <svg class="w-7 h-7 text-red-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/>
+                        <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>
+                    </svg>
+                </div>
+                <h3 class="font-serif text-xl font-semibold text-text-primary mb-2">Удалить рецепт?</h3>
+                <p class="text-text-muted text-sm mb-8">Это действие нельзя отменить. Рецепт будет удалён навсегда.</p>
+                <div class="flex gap-3">
+                    <button onclick="closeDeleteModal()"
+                            class="flex-1 px-5 py-3 text-sm font-medium text-text-secondary border border-surface-border rounded-xl hover:bg-surface-card-hover transition-all btn-press">
+                        Отмена
+                    </button>
+                    <button id="confirmDeleteBtn"
+                            class="flex-1 px-5 py-3 text-sm font-semibold text-white bg-red-500 rounded-xl hover:bg-red-600 transition-all btn-press">
+                        Удалить
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script th:if="${#lists.isEmpty(recipes)}">
+        document.querySelectorAll('[data-nav-new-recipe]').forEach(el => el.style.display = 'none');
+    </script>
+
+    <script th:unless="${#lists.isEmpty(recipes)}">
+        let pendingDeleteForm = null;
+        function openDeleteModal(form) {
+            pendingDeleteForm = form;
+            const m = document.getElementById('deleteModal');
+            m.classList.remove('hidden');
+            m.classList.add('flex');
+        }
+        function closeDeleteModal() {
+            pendingDeleteForm = null;
+            const m = document.getElementById('deleteModal');
+            m.classList.add('hidden');
+            m.classList.remove('flex');
+        }
+        document.getElementById('confirmDeleteBtn').addEventListener('click', function() {
+            if (pendingDeleteForm) pendingDeleteForm.submit();
+        });
+    </script>
+</div>
+</body>
+</html>

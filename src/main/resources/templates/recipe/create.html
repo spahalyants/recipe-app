@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      layout:decorate="~{layout}">
+<head>
+    <title>Новый рецепт</title>
+</head>
+<body>
+<div layout:fragment="content">
+    <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+        <div class="text-center mb-10 animate-fade-up">
+            <div class="w-14 h-14 bg-brand-orange/10 rounded-2xl flex items-center justify-center mx-auto mb-5">
+                <svg class="w-7 h-7 text-brand-orange" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="10"/>
+                    <path d="M8 12h8"/><path d="M12 8v8"/>
+                </svg>
+            </div>
+            <h1 class="font-serif text-3xl sm:text-4xl font-semibold text-text-primary">Новый рецепт</h1>
+            <p class="text-text-muted text-sm mt-2">Поделитесь своим кулинарным шедевром</p>
+        </div>
+
+        <div class="bg-surface-card rounded-3xl border border-surface-border shadow-sm p-8 sm:p-10 animate-scale-in delay-1">
+            <form th:action="@{/recipes/new}" th:object="${recipe}" method="post" class="space-y-6">
+
+                <div>
+                    <label for="title" class="block text-sm font-semibold text-text-secondary mb-2">Название <span class="text-brand-orange">*</span></label>
+                    <input type="text" id="title" th:field="*{title}"
+                           class="w-full px-4 py-3.5 bg-surface-input border border-surface-border rounded-2xl text-text-primary placeholder-text-light
+                                  focus:ring-2 focus:ring-brand-orange/15 focus:border-brand-orange/50 outline-none transition-all input-glow"
+                           th:classappend="${#fields.hasErrors('title')} ? 'border-red-300 bg-red-50/50'"
+                           placeholder="например, Классическая пицца Маргарита">
+                    <p th:if="${#fields.hasErrors('title')}" th:errors="*{title}"
+                       class="mt-2 text-xs text-red-500 font-medium"></p>
+                </div>
+
+                <div>
+                    <label for="description" class="block text-sm font-semibold text-text-secondary mb-2">Описание</label>
+                    <textarea id="description" th:field="*{description}" rows="2"
+                              class="w-full px-4 py-3.5 bg-surface-input border border-surface-border rounded-2xl text-text-primary placeholder-text-light
+                                     focus:ring-2 focus:ring-brand-orange/15 focus:border-brand-orange/50 outline-none transition-all input-glow"
+                              th:classappend="${#fields.hasErrors('description')} ? 'border-red-300 bg-red-50/50'"
+                              placeholder="Краткое описание вашего рецепта"></textarea>
+                    <p th:if="${#fields.hasErrors('description')}" th:errors="*{description}"
+                       class="mt-2 text-xs text-red-500 font-medium"></p>
+                </div>
+
+                <div>
+                    <label for="imageUrl" class="block text-sm font-semibold text-text-secondary mb-2">Ссылка на изображение</label>
+                    <input type="text" id="imageUrl" th:field="*{imageUrl}"
+                           class="w-full px-4 py-3.5 bg-surface-input border border-surface-border rounded-2xl text-text-primary placeholder-text-light
+                                  focus:ring-2 focus:ring-brand-orange/15 focus:border-brand-orange/50 outline-none transition-all input-glow"
+                           th:classappend="${#fields.hasErrors('imageUrl')} ? 'border-red-300 bg-red-50/50'"
+                           placeholder="https://example.com/image.jpg">
+                    <p th:if="${#fields.hasErrors('imageUrl')}" th:errors="*{imageUrl}"
+                       class="mt-2 text-xs text-red-500 font-medium"></p>
+                </div>
+
+                <div class="ornament-divider text-xs">&#10045;</div>
+
+                <div>
+                    <label for="ingredients" class="block text-sm font-semibold text-text-secondary mb-2">Ингредиенты <span class="text-brand-orange">*</span></label>
+                    <textarea id="ingredients" th:field="*{ingredients}" rows="6"
+                              class="w-full px-4 py-3.5 bg-surface-input border border-surface-border rounded-2xl text-text-primary placeholder-text-light
+                                     focus:ring-2 focus:ring-brand-orange/15 focus:border-brand-orange/50 outline-none transition-all input-glow"
+                              th:classappend="${#fields.hasErrors('ingredients')} ? 'border-red-300 bg-red-50/50'"
+                              placeholder="Перечислите каждый ингредиент с новой строки"></textarea>
+                    <p th:if="${#fields.hasErrors('ingredients')}" th:errors="*{ingredients}"
+                       class="mt-2 text-xs text-red-500 font-medium"></p>
+                </div>
+
+                <div>
+                    <label for="instructions" class="block text-sm font-semibold text-text-secondary mb-2">Приготовление <span class="text-brand-orange">*</span></label>
+                    <textarea id="instructions" th:field="*{instructions}" rows="8"
+                              class="w-full px-4 py-3.5 bg-surface-input border border-surface-border rounded-2xl text-text-primary placeholder-text-light
+                                     focus:ring-2 focus:ring-brand-orange/15 focus:border-brand-orange/50 outline-none transition-all input-glow"
+                              th:classappend="${#fields.hasErrors('instructions')} ? 'border-red-300 bg-red-50/50'"
+                              placeholder="Опишите пошаговый процесс приготовления"></textarea>
+                    <p th:if="${#fields.hasErrors('instructions')}" th:errors="*{instructions}"
+                       class="mt-2 text-xs text-red-500 font-medium"></p>
+                </div>
+
+                <div sec:authorize="hasRole('ADMIN')" class="flex items-center gap-3 p-4 bg-brand-orange/5 border border-brand-orange/15 rounded-2xl">
+                    <input type="checkbox" id="featured" th:field="*{featured}"
+                           class="w-4 h-4 rounded border-surface-border text-brand-orange focus:ring-brand-orange/30">
+                    <label for="featured" class="text-sm font-semibold text-text-secondary">Показывать на главной <span class="font-normal text-text-muted">(избранный рецепт)</span></label>
+                </div>
+
+                <div class="flex justify-end gap-3 pt-6 border-t border-surface-border">
+                    <a href="javascript:void(0)" onclick="history.back()"
+                       class="px-7 py-3 text-sm font-medium text-text-secondary border border-surface-border rounded-xl hover:bg-surface-card-hover transition-all btn-press">
+                        Отмена
+                    </a>
+                    <button type="submit"
+                            class="inline-flex items-center gap-2 px-7 py-3 text-sm font-semibold text-white bg-gradient-to-r from-brand-orange to-brand-orange-dark rounded-xl
+                                   shadow-sm shadow-brand-orange/20 hover:shadow-md hover:shadow-brand-orange/30 transition-all btn-press">
+                        Опубликовать
+                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M20 6 9 17l-5-5"/>
+                        </svg>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+</body>
+</html>
